@@ -6,9 +6,9 @@
 /* Maximum number of predefined keywords */
 #define MAX_KEYWORDS 20
 
-/* MAximum number of character allowed in a token */
+/* Maximum number of character allowed in a token */
 #define MAX_TOKEN_SIZE 100
-
+ 
 /* Different categories of token */
 typedef enum
 {
@@ -24,6 +24,7 @@ typedef enum
 /* Define token structure */
 typedef struct
 {
+    // to store the current extracted token
     char lexeme[MAX_TOKEN_SIZE];
     TokenType type;
 } Token;
@@ -43,7 +44,7 @@ typedef enum
 Status initializeLexer(const char *filename);
 
 /* identifies the category of a token */
-Status categorizeToken(Token *token);
+void categorizeToken(Token *token);
 
 /* extracts the next token from the input file */
 Token getNextToken();

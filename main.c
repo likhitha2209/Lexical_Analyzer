@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
             }
             else
             {
-                printf("Token: %-15s ---> Type: %d\n", token.lexeme, token.type);
+                printf("Token: %-15s ---> Type: %d - %s\n", token.lexeme, token.type, getTokenTypeName(token.type));
             }
         }
 
@@ -42,4 +42,34 @@ int main(int argc, char *argv[])
     }
 
     return 0;
+}
+
+char *getTokenTypeName(TokenType type)
+{
+    switch (type)
+    {
+        case KEYWORD:
+            return "KEYWORD";
+
+        case OPERATOR:
+            return "OPERATOR";
+
+        case SPECIAL_CHARACTER:
+            return "SPECIAL_CHARACTER";
+
+        case CONSTANT:
+            return "CONSTANT";
+
+        case IDENTIFIER:
+            return "IDENTIFIER";
+
+        case UNKNOWN:
+            return "UNKNOWN";
+
+        case END_OF_FILE:
+            return "END_OF_FILE";
+
+        default:
+            return "INVALID";
+    }
 }

@@ -46,7 +46,31 @@ Status initializeLexer(const char *filename)
 
 Token getNextToken()
 {
+    Token token;
+    token.lexeme[0] = '\0';
+    token.type = UNKNOWN;
 
+    //ch stores the current character read from the file
+    int ch, next; // next stores the next character when checking comments
+
+    if (fptr_lexer == NULL)
+    {
+        printf("No tokens in the files to extract!!!\n");
+        token.type = END_OF_FILE;
+        return token;
+    }
+
+    // Ignore whitespace
+    while ((ch = fgetc(fptr_lexer)) != EOF && isspace((unsigned char)ch));
+
+    //to check EOF
+    if (ch == EOF)
+    {
+        token.type = END_OF_FILE;
+        return token;
+    }
+
+    
 }
 
 
@@ -119,7 +143,30 @@ int isConstant(const char *str)
 
 void categorizeToken(Token *token)
 {
-    
+    if (isKeyword(token->lexeme))
+    {
+        token->type = KEYWORD;
+    }
+    else if (isIdentifier(token->lexeme))
+    {
+        token->type = IDENTIFIER;
+    }
+    else if (isOperator(token->lexeme))
+    {
+        token->type = OPERATOR;
+    }
+    else if (isConstant(token->lexeme))
+    {
+        token->type = CONSTANT;
+    }
+    else if (strlen(token->lexeme) == 1 && isSpecialCharacter(token->lexeme[0]))
+    {
+        token->type = SPECIAL_CHARACTER;
+    }
+    else
+    {
+        token->type = UNKNOWN;
+    }
 }
 
 void closeLexer()

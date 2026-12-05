@@ -48,6 +48,7 @@ void categorizeToken(Token *token);
 
 /* extracts the next token from the input file */
 Token getNextToken();
+char *getTokenTypeName(TokenType type);
 void closeLexer();
 
 /* checks whether a word is a keyword */

@@ -70,7 +70,169 @@ Token getNextToken()
         return token;
     }
 
-    
+    // Handle comments and division operator
+    if (ch == '/')
+    {
+        next = fgetc(fptr_lexer);
+
+        if (next == '/')
+        {
+            while ((ch = fgetc(fptr_lexer)) != EOF && ch != '\n');
+            return getNextToken();
+        }
+
+        if (next == '*')
+        {
+            int prev = 0;
+            while ((ch = fgetc(fptr_lexer)) != EOF)
+            {
+                if (prev == '*' && ch == '/')
+                    break;
+                prev = ch;
+            }
+            return getNextToken();
+        }
+
+        //pushes one character back into the input stream
+        ungetc(next, fptr_lexer);
+    }
+
+    // Handle identifiers(variables) and keywords
+    if (isalpha((unsigned char)ch) || ch == '_')
+    {
+        int i = 0;
+
+        do
+        {
+            if (i < MAX_TOKEN_SIZE - 1)
+            {
+                token.lexeme[i++] = ch;
+            }
+
+            ch = fgetc(fptr_lexer);
+
+        } while (ch != EOF && (isalnum((unsigned char)ch) || ch == '_'));
+
+        if (ch != EOF)
+        {
+            ungetc(ch, fptr_lexer);
+        }
+
+        token.lexeme[i] = '\0';
+        categorizeToken(&token);
+        return token;
+    }
+
+    // Handle integer and floating-point constants
+    if (isdigit((unsigned char)ch))
+    {
+        int i = 0;
+        int dot = 0;
+
+        do
+        {
+            if (ch == '.')
+            {
+                dot = 1;
+            }
+
+            if (i < MAX_TOKEN_SIZE - 1)
+            {
+                token.lexeme[i++] = ch;
+            }
+
+            ch = fgetc(fptr_lexer);
+
+        } while (ch != EOF && (isdigit((unsigned char)ch) || (ch == '.' && !dot)));
+
+        if (ch != EOF)
+        {
+            ungetc(ch, fptr_lexer);
+        }
+
+        token.lexeme[i] = '\0';
+        token.type = CONSTANT;
+        return token;
+    }
+
+    // Handle character and string literals
+    if (ch == '\'' || ch == '"')
+    {
+        int quote = ch; // single quote or double quote
+        int i = 0;
+        int escaped = 0;
+
+        token.lexeme[i++] = ch;
+
+        while ((ch = fgetc(fptr_lexer)) != EOF)
+        {
+            if (i < MAX_TOKEN_SIZE - 1)
+            {
+                token.lexeme[i++] = ch;
+            }
+
+            if (ch == quote && !escaped)
+            {
+                break;
+            }
+
+            if (ch == '\\' && !escaped)
+            {
+                escaped = 1;
+            }
+            else
+            {
+                escaped = 0;
+            }
+        }
+
+        token.lexeme[i] = '\0';
+        token.type = CONSTANT;
+        return token;
+    }
+
+    // Handle operators using longest match
+    if (strchr("+-*/%=!<>&|", ch) != NULL)
+    {
+        int nextCh = fgetc(fptr_lexer);
+
+        char op[3] = {(char)ch, '\0', '\0'};
+
+        if (nextCh != EOF)
+        {
+            op[1] = nextCh;
+
+            if (isOperator(op))
+            {
+                strcpy(token.lexeme, op);
+                token.type = OPERATOR;
+                return token;
+            }
+
+            ungetc(nextCh, fptr_lexer);
+        }
+
+        token.lexeme[0] = ch;
+        token.lexeme[1] = '\0';
+        token.type = OPERATOR;
+        return token;
+    }
+
+    // Handle special characters
+    if (isSpecialCharacter(ch))
+    {
+        token.lexeme[0] = ch;
+        token.lexeme[1] = '\0';
+        token.type = SPECIAL_CHARACTER;
+        return token;
+    }
+
+    // Handle unknown characters
+    token.lexeme[0] = ch;
+    token.lexeme[1] = '\0';
+    token.type = UNKNOWN;
+
+    return token;
 }
 
 
